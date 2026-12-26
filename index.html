@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Home</title>
 <style>
 :root{--red:#e0202e;--bg:#0b0c10;--fg:#f4f4f6;--mute:#9a9ca6;--glass:rgba(34,36,44,.55);--line:rgba(255,255,255,.14)}
@@ -66,6 +66,28 @@ form button{border-radius:999px;padding:12px 24px}
 .body input[type=range]{width:100%;accent-color:var(--red)}
 .body select{padding:6px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
 @media(max-width:760px){#hero{width:calc(100vw*var(--size,1))}#dock{gap:4px;padding:6px 8px;height:54px}.app{width:11vw;height:11vw;max-width:40px;max-height:40px}}
+body{height:100dvh}
+main{height:100dvh}
+#dock{bottom:calc(14px + env(safe-area-inset-bottom))}
+#hero{translate:var(--x,0vw) var(--y,0vh)}
+#hero.moving{pointer-events:auto;cursor:grab;touch-action:none;z-index:3;animation:none;outline:2px dashed var(--red)}
+#done{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:6;background:var(--red);color:#fff;border-radius:999px;padding:10px 20px;display:none}
+#panel{width:min(290px,calc(100vw - 24px));right:12px}
+@media(max-width:760px) and (orientation:portrait){
+ #hero{right:0;left:0;margin:auto;top:2dvh;bottom:auto;width:calc(100vw*var(--size,1));height:calc(44dvh*var(--size,1));object-position:center;opacity:1}
+ #slot{top:4dvh;height:34dvh;right:10vw;width:80vw}
+ main{width:90vw;margin:0 auto;justify-content:flex-end;text-align:center;gap:14px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ h1{font-size:clamp(40px,14vw,80px)}
+ form{padding-left:16px}
+ form button{padding:11px 16px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ main{gap:8px;padding-bottom:60px;margin-left:5vw;width:52vw}
+ h1{font-size:44px}#clock,.hint{display:none}
+ #slot{top:8dvh;height:62dvh}
+ #dock{height:52px;bottom:6px}.app{width:36px;height:36px}
+ #swing canvas{width:56px;height:56px}
+}
 </style>
 </head>
 <body>
@@ -94,6 +116,9 @@ form button{border-radius:999px;padding:12px 24px}
     <label>Big title<input type="text" id="tIn" maxlength="30"></label>
     <label>Subtitle<input type="text" id="sIn" maxlength="40"></label>
     <label>Main picture size<input type="range" id="size" min="30" max="130" value="100"></label>
+    <button id="move">Drag main picture</button>
+    <label>Picture left / right<input type="range" id="x" min="-80" max="80" value="0"></label>
+    <label>Picture up / down<input type="range" id="y" min="-80" max="80" value="0"></label>
     <label>Background visibility<input type="range" id="fade" min="0" max="100" value="22"></label>
     <label>Background blur<input type="range" id="blur" min="0" max="20" value="5"></label>
     <label>Spider thread length<input type="range" id="thread" min="5" max="80" value="24"></label>
@@ -104,6 +129,7 @@ form button{border-radius:999px;padding:12px 24px}
     <button id="remove">Remove all pictures</button>
   </div>
 </section>
+<button id="done">Done moving</button>
 <canvas id="fx"></canvas>
 <script>
 const $=id=>document.getElementById(id);
@@ -200,15 +226,30 @@ $("theme").addEventListener("click",drawWebs);
 wp.onload=wp.onerror=drawWebs;
 
 // Sliders
-const sliders={size:v=>["--size",v/100],fade:v=>["--fade",v/100],blur:v=>["--blur",v+"px"],thread:v=>["--thread",v+"vh"]};
+const phone=matchMedia("(max-width:760px), (max-height:500px)").matches?"m_":"";
+const sliders={x:v=>["--x",v+"vw"],y:v=>["--y",v+"vh"],size:v=>["--size",v/100],fade:v=>["--fade",v/100],blur:v=>["--blur",v+"px"],thread:v=>["--thread",v+"vh"]};
 for(const [id,f] of Object.entries(sliders)){
   const el=$(id),apply=()=>root.style.setProperty(...f(el.value));
-  el.value=get(id,el.value);apply();el.oninput=()=>{apply();set(id,el.value)};
+  const key=["x","y","size"].includes(id)?phone+id:id;
+  if(phone&&id==="thread")el.value=12;
+  el.value=get(key,el.value);apply();el.oninput=()=>{apply();set(key,el.value)};
 }
 for(const id of["webSize","webType"]){
   const el=$(id);el.value=get(id,el.value);el.oninput=()=>{set(id,el.value);drawWebs()};
 }
 drawWebs();
+
+// Drag the main picture with a mouse or finger
+let drag=null;
+const moving=on=>{hero.classList.toggle("moving",on);$("done").style.display=on?"block":"none"};
+$("move").onclick=()=>{if(!hero.getAttribute("src"))return alert("Add your main picture first.");$("panel").classList.remove("open");moving(true)};
+$("done").onclick=()=>moving(false);
+hero.ondragstart=e=>e.preventDefault();
+hero.onpointerdown=e=>{drag=[e.clientX,e.clientY,+$("x").value,+$("y").value];hero.setPointerCapture(e.pointerId)};
+hero.onpointermove=e=>{if(!drag)return;
+  for(const [id,d] of[["x",(e.clientX-drag[0])/innerWidth*100+drag[2]],["y",(e.clientY-drag[1])/innerHeight*100+drag[3]]]){$(id).value=Math.round(d);$(id).oninput()}};
+hero.onpointerup=hero.onpointercancel=()=>drag=null;
+if(matchMedia("(pointer:coarse)").matches)document.querySelector(".hint").textContent="Tap the bar, type, then tap Search";
 
 // Swinging spider: a pendulum that the mouse (or finger) can push
 let ang=.4,vel=0,lastX=null,lean=0;
