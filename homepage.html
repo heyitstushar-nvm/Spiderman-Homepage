@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home</title>
+<style>
+:root{--red:#e0202e;--bg:#0b0c10;--fg:#f4f4f6;--mute:#9a9ca6;--glass:rgba(34,36,44,.55);--line:rgba(255,255,255,.14)}
+[data-theme=light]{--bg:#eceef3;--fg:#15161b;--mute:#5d606b;--glass:rgba(255,255,255,.62);--line:rgba(0,0,0,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;transition:background .3s,color .3s}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 70% 45%,rgba(224,32,46,.28),transparent 45%),radial-gradient(circle at 10% 100%,rgba(40,70,200,.18),transparent 45%)}
+#hero{position:fixed;right:0;bottom:0;width:62vw;height:96vh;object-fit:contain;object-position:right center;pointer-events:none;animation:float 6s ease-in-out infinite;display:none}
+@keyframes float{50%{transform:translateY(-14px)}}
+#slot{position:fixed;right:7vw;top:18vh;width:34vw;height:56vh;border:2px dashed var(--line);border-radius:24px;display:grid;place-items:center;text-align:center;color:var(--mute);cursor:pointer;line-height:1.8}
+main{position:relative;height:100vh;width:min(560px,90vw);margin-left:8vw;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:70px}
+#clock{color:var(--mute);letter-spacing:3px;font-size:13px;text-transform:uppercase}
+h1{font:800 clamp(48px,7vw,104px)/.95 Impact,"Haettenschweiler","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:1px;overflow-wrap:anywhere}
+h2{color:var(--red);font:italic 700 clamp(20px,2.4vw,32px) "Segoe Script","Bradley Hand",cursive;margin-top:-12px;transform:rotate(-3deg)}
+form{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+form:focus-within{border-color:var(--red);box-shadow:0 0 0 4px rgba(224,32,46,.25)}
+input[type=text]{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:17px;padding:8px 0}
+button{font:inherit;cursor:pointer;border:0;color:var(--fg);background:var(--glass)}
+form button{background:var(--red);color:#fff;border-radius:10px;padding:10px 20px;font-weight:600}
+.hint{color:var(--mute);font-size:12px}
+#dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px;padding:8px 10px;height:70px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(28px) saturate(180%);z-index:3}
+.app{position:relative;width:52px;height:52px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;text-decoration:none;transition:width .1s,height .1s}
+.app span{position:absolute;bottom:calc(100% + 10px);font-size:12px;font-weight:500;padding:4px 9px;border-radius:7px;background:var(--glass);color:var(--fg);border:1px solid var(--line);white-space:nowrap;opacity:0;pointer-events:none}
+.app:hover span,.app:focus span{opacity:1}
+#panel{position:fixed;right:20px;top:20px;width:290px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(30px);box-shadow:0 25px 60px rgba(0,0,0,.35);z-index:4;display:none}
+#panel.open{display:block}
+.bar{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.bar button{width:13px;height:13px;border-radius:50%;background:#ff5f57}
+.bar i{width:13px;height:13px;border-radius:50%;background:#febc2e}.bar i+i{background:#28c840;margin-right:6px}
+.body{padding:14px;display:grid;gap:12px;font-size:13px}
+.body label{display:grid;gap:5px;color:var(--mute)}
+.body input[type=text]{font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+.body input[type=file]{font-size:12px;max-width:100%}
+.body button{border:1px solid var(--line);border-radius:8px;padding:8px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media(max-width:760px){#hero{width:100vw;opacity:.3}#slot{top:3vh;height:15vh;width:80vw;right:10vw}main{margin:0 auto}.app{width:38px;height:38px}#dock{gap:6px}}
+@media(prefers-reduced-motion:reduce){#hero{animation:none}}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;filter:blur(5px) saturate(.7);transform:scale(1.04);display:none}
+#webs{position:fixed;inset:0;z-index:0;pointer-events:none}
+#swing{position:fixed;top:0;left:52%;transform-origin:top center;animation:swing 3.6s ease-in-out infinite alternate;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center}
+#swing i{width:4px;height:24vh;background:linear-gradient(90deg,#aaa,#fff,#aaa);border-radius:4px;opacity:.85}
+#swing canvas{position:static;width:96px;height:96px;margin-top:-14px}
+@keyframes swing{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+form{border-radius:999px}
+form button{border-radius:999px;padding:12px 24px}
+#dock{border-radius:999px;padding:8px 14px}
+.app{border-radius:50%}
+.app img{width:58%;height:58%;object-fit:contain;border-radius:6px}
+@media(max-width:760px){#swing{left:80%}#swing i{height:10vh}#swing canvas{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){#swing{animation:none}}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<canvas id="webs"></canvas>
+<img id="hero" alt="">
+<div id="swing"><i></i><canvas id="pet" width="192" height="192"></canvas></div>
+<div id="slot" tabindex="0">+ Add your picture<br>click here or drop an image<br>(a transparent PNG looks best)</div>
+<main>
+  <div id="clock"></div>
+  <h1 id="title"></h1>
+  <h2 id="sub"></h2>
+  <form id="form">
+    <input type="text" id="q" placeholder="Search Google or type a URL" autocomplete="off" aria-label="Search">
+    <button>Search</button>
+  </form>
+  <div class="hint">Press Enter to focus, type, then Enter again to search</div>
+</main>
+<nav id="dock"></nav>
+<section id="panel">
+  <div class="bar"><button id="close" aria-label="Close"></button><i></i><i></i>Settings</div>
+  <div class="body">
+    <label>Main picture<input type="file" id="file" accept="image/*"></label>
+    <label>Faded background picture<input type="file" id="bgFile" accept="image/*"></label>
+    <label>Spider PNG (head facing up)<input type="file" id="spFile" accept="image/png,image/webp"></label>
+    <label>Big title<input type="text" id="tIn" maxlength="30"></label>
+    <label>Subtitle<input type="text" id="sIn" maxlength="40"></label>
+    <button id="theme">Switch dark / light</button>
+    <button id="remove">Remove all pictures</button>
+  </div>
+</section>
+<canvas id="fx"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+
+// Dock: edit this list to change your shortcuts
+const apps=[
+ ["YouTube","youtube.com","https://youtube.com"],
+ ["Gmail","mail.google.com","https://mail.google.com"],
+ ["GitHub","github.com","https://github.com"],
+ ["ChatGPT","chatgpt.com","https://chatgpt.com"],
+ ["Claude","claude.ai","https://claude.ai"],
+ ["Drive","drive.google.com","https://drive.google.com"],
+ ["Settings","",""]
+];
+for(const [name,domain,url] of apps){
+  const a=document.createElement(url?"a":"button");
+  a.className="app";a.innerHTML=(url?"":"⚙")+`<span>${name}</span>`;a.setAttribute("aria-label",name);
+  if(url){
+    a.href=url;
+    const i=new Image();i.alt="";i.src=`https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+    i.onerror=()=>i.replaceWith(name[0]);a.prepend(i);
+  }else a.onclick=()=>$("panel").classList.toggle("open");
+  $("dock").append(a);
+}
+const icons=[...document.querySelectorAll(".app")];
+$("dock").onmousemove=e=>{if(innerWidth<760)return;
+  icons.forEach(i=>{const r=i.getBoundingClientRect(),d=Math.abs(e.clientX-r.left-r.width/2),s=52+Math.max(0,1-d/130)*24;i.style.width=i.style.height=s+"px"})};
+$("dock").onmouseleave=()=>icons.forEach(i=>i.style.width=i.style.height="");
+
+// Text and theme
+for(const [inp,out,key,def] of [["tIn","title","t","Swing In"],["sIn","sub","s","search anything"]]){
+  $(inp).value=$(out).textContent=get(key,def);
+  $(inp).oninput=e=>{$(out).textContent=e.target.value;set(key,e.target.value)};
+}
+const root=document.documentElement;
+root.dataset.theme=get("theme","dark");
+$("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";set("theme",root.dataset.theme)};
+$("close").onclick=()=>$("panel").classList.remove("open");
+
+// Pictures: saved in the browser, or hero.png / background.jpg / spider.png next to this page
+const hero=$("hero"),bg=$("bg"),sp=new Image();
+hero.onload=()=>{hero.style.display="block";$("slot").style.display="none"};
+hero.onerror=()=>{hero.style.display="none";$("slot").style.display=""};
+bg.onload=()=>bg.style.display="block";bg.onerror=()=>bg.style.display="none";
+
+// One spider drawing, reused by the swing and the swarm
+const sprite=document.createElement("canvas");sprite.width=sprite.height=192;
+function paintSpider(){
+  const c=sprite.getContext("2d");c.clearRect(0,0,192,192);
+  if(sp.complete&&sp.naturalWidth){
+    const k=192/Math.max(sp.naturalWidth,sp.naturalHeight),w=sp.naturalWidth*k,h=sp.naturalHeight*k;
+    c.drawImage(sp,(192-w)/2,(192-h)/2,w,h);
+  }else{ // stand-in until you add your PNG
+    c.strokeStyle=c.fillStyle="#e0202e";c.lineWidth=8;c.lineCap=c.lineJoin="round";
+    for(let i=0;i<4;i++)for(const m of[-1,1]){c.beginPath();c.moveTo(96,82+i*9);c.lineTo(96+m*52,40+i*34);c.lineTo(96+m*80,18+i*50);c.stroke()}
+    c.beginPath();c.ellipse(96,122,30,38,0,0,7);c.fill();c.beginPath();c.arc(96,74,20,0,7);c.fill();
+  }
+  const p=$("pet").getContext("2d");p.clearRect(0,0,192,192);
+  p.save();p.translate(96,96);p.rotate(Math.PI);p.drawImage(sprite,-96,-96);p.restore(); // hangs head down
+}
+sp.onload=sp.onerror=paintSpider;
+
+function web(c,cx,cy,r,prog,width){
+  if(prog<=0)return;const n=14,R=r*Math.min(1,prog);
+  const pt=(i,d)=>[cx+Math.cos(i/n*6.283)*d,cy+Math.sin(i/n*6.283)*d];
+  c.lineCap="round";c.lineWidth=width;c.beginPath();
+  for(let i=0;i<n;i++){c.moveTo(cx,cy);c.lineTo(...pt(i,R))}
+  c.stroke();c.lineWidth=width*.6;c.beginPath();
+  for(let d=r/7;d<=R;d+=r/7){
+    c.moveTo(...pt(0,d));
+    for(let i=1;i<=n;i++)c.quadraticCurveTo(...pt(i-.5,d*.82),...pt(i,d));
+  }
+  c.stroke();
+}
+function drawWebs(){
+  const w=$("webs"),c=w.getContext("2d");w.width=innerWidth;w.height=innerHeight;
+  c.strokeStyle=root.dataset.theme==="dark"?"rgba(255,255,255,.3)":"rgba(20,20,30,.3)";
+  const m=Math.min(w.width,w.height);
+  web(c,0,0,m*.5,1,4);web(c,w.width,0,m*.42,1,4);web(c,w.width,w.height,m*.34,1,3.5);
+}
+addEventListener("resize",drawWebs);drawWebs();
+$("theme").addEventListener("click",drawWebs);
+
+function show(){
+  sp.src=get("spider","spider.png");hero.src=get("img","hero.png");bg.src=get("bg","background.jpg");paintSpider();
+}
+show();
+function load(f,key,img,max){
+  if(!f||!f.type.startsWith("image/"))return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{
+    const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    const data=c.toDataURL("image/webp",.85);img.src=data;URL.revokeObjectURL(u);
+    if(!set(key,data))alert("This picture is too big to save. Try a smaller one.");
+  };
+  im.src=u;
+}
+$("file").onchange=e=>load(e.target.files[0],"img",hero,1400);
+$("bgFile").onchange=e=>load(e.target.files[0],"bg",bg,1400);
+$("spFile").onchange=e=>load(e.target.files[0],"spider",sp,256);
+$("slot").onclick=()=>$("file").click();
+$("slot").onkeydown=e=>{if(e.key==="Enter"){e.stopPropagation();$("file").click()}};
+ondragover=e=>e.preventDefault();
+ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0],"img",hero,1400)};
+$("remove").onclick=()=>{try{["img","bg","spider"].forEach(k=>localStorage.removeItem(k))}catch{}
+  for(const i of[hero,bg,sp]){i.removeAttribute("src")}
+  hero.onerror();bg.onerror();paintSpider();show()};
+
+function tick(){$("clock").textContent=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+tick();setInterval(tick,1000);
+
+// Spiders crawl from bottom left to top right, webs fill the gaps, then redirect
+const cv=$("fx"),x=cv.getContext("2d");let raf,timer,busy=false;
+const RUN=3000;
+function swarm(){
+  const W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const size=Math.max(56,Math.min(W,H)/8),step=size*.62,list=[];
+  for(let gy=0;gy<H+step;gy+=step)for(let gx=0;gx<W+step;gx+=step){
+    const tx=gx+(Math.random()-.5)*step,ty=gy+(Math.random()-.5)*step;
+    const order=(tx/W+(1-ty/H))/2; // 0 = bottom left, 1 = top right
+    list.push({tx,ty,sx:-size-Math.random()*W*.25,sy:H+size+Math.random()*H*.25,
+      delay:order*1100+Math.random()*250,dur:650+Math.random()*350,s:size*(.75+Math.random()*.5),p:Math.random()*6});
+  }
+  const webs=[];
+  for(let i=0;i<=4;i++)for(let j=0;j<=3;j++)webs.push([W*i/4+(Math.random()-.5)*80,H*j/3+(Math.random()-.5)*80]);
+  const start=performance.now();
+  (function frame(now){
+    const t=now-start;
+    x.clearRect(0,0,W,H);
+    x.fillStyle=`rgba(5,5,8,${Math.max(0,Math.min(.94,(t-500)/1600))})`;x.fillRect(0,0,W,H);
+    x.strokeStyle="rgba(240,240,245,.75)";
+    webs.forEach(([a,b])=>web(x,a,b,Math.max(W/4,H/3)*.8,(t-1300-(a/W+1-b/H)*250)/800,3));
+    for(const o of list){
+      const k=Math.max(0,Math.min(1,(t-o.delay)/o.dur));if(!k)continue;
+      const e=1-(1-k)**2,px=o.sx+(o.tx-o.sx)*e,py=o.sy+(o.ty-o.sy)*e;
+      x.save();x.translate(px,py);
+      x.rotate(Math.atan2(o.ty-o.sy,o.tx-o.sx)+Math.PI/2+Math.sin(t/45+o.p)*.16);
+      x.drawImage(sprite,-o.s/2,-o.s/2,o.s,o.s);x.restore();
+    }
+    if(t<RUN)raf=requestAnimationFrame(frame);
+  })(start);
+}
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const q=$("q").value.trim();if(!q||busy)return;busy=true;
+  const isUrl=/^(https?:\/\/\S+|[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?)$/i.test(q);
+  const url=isUrl?(/^https?:/i.test(q)?q:"https://"+q):"https://www.google.com/search?q="+encodeURIComponent(q);
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!calm)swarm();
+  timer=setTimeout(()=>location.href=url,calm?0:RUN+100);
+};
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){$("panel").classList.remove("open");$("q").blur()}
+  else if(e.key==="Enter"&&document.activeElement===document.body){e.preventDefault();$("q").focus()}
+});
+// Clear the swarm when you press Back
+addEventListener("pageshow",()=>{busy=false;clearTimeout(timer);cancelAnimationFrame(raf);x.clearRect(0,0,cv.width,cv.height)});
+</script>
+</body>
+</html>
