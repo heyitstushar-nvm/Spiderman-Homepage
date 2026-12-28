@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>One Last Thing</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="music-finale">
+  <main>
+    <p class="label">The finale</p>
+    <h1>Wait... One Last Thing.</h1>
+    <p class="sub">A little soundtrack for a collection of moments.</p>
+    <section class="glass stage" aria-label="Photo slideshow">
+      <div class="frame" id="frame">
+        <div class="layer"><img class="back" alt="" aria-hidden="true"><img class="front" alt=""></div>
+        <div class="layer"><img class="back" alt="" aria-hidden="true"><img class="front" alt=""></div>
+        <p class="empty" id="empty" hidden></p>
+      </div>
+      <p class="caption" id="caption"></p>
+    </section>
+    <section class="glass player" aria-label="Music player">
+      <audio id="audio" src="assets/music.mp3" preload="metadata"></audio>
+      <canvas id="visualizer" aria-hidden="true"></canvas>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song progress">
+      <div class="times"><span id="current">0:00</span><span id="counter"></span><span id="total">0:00</span></div>
+      <div class="row">
+        <button type="button" class="btn soft round" id="prev" aria-label="Previous photo">‹</button>
+        <button type="button" class="btn" id="play">▶ Play</button>
+        <button type="button" class="btn soft round" id="next" aria-label="Next photo">›</button>
+      </div>
+      <label class="volume">Volume <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9"></label>
+      <p class="notice" id="notice" role="status"></p>
+    </section>
+    <section class="glass panel" id="finale" hidden>
+      <p class="final">And that's a little collection of moments to take into a brand-new year. Hope 2027 brings you happiness, success, exciting adventures and countless reasons to smile. Keep shining, Aarshia. HAPPY NEW YEAR 2027! ✨</p>
+      <p style="margin-top:22px"><button type="button" class="btn" id="replay">↻ Replay</button></p>
+      <p style="margin-top:12px"><a class="btn soft" href="index.html">Back to the start</a></p>
+    </section>
+  </main>
+  <script src="js/main.js"></script>
+  <script src="js/music-finale.js"></script>
+</body>
+</html>
